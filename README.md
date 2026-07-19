@@ -41,12 +41,14 @@ I started by designing the overall structure using semantic HTML and created a m
 
 ## 🔮 What Could Be Improved
 
-- Add a Pomodoro focus timer
-- Add background study music options
-- Include user progress tracking
-- Add customizable themes
-- Add task management features
-- Implement user accounts and database support
+- Complete and refine the overall UI design for a more polished user experience
+- Improve the layout and visual hierarchy of the study dashboard
+- Expand the Study With Me video section with better categorization and easier navigation
+- Enhance the music system by organizing tracks into categories such as lo-fi, focus, ambient, and white noise
+- Add more customization options for themes and study environments
+- Improve animations and transitions for a smoother experience
+- Optimize the website for better performance across different devices
+- Add user accounts and database support for saving preferences, playlists, and study progress
 
 ## 📄 License
 
