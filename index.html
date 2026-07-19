@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 Study With Me — Cozy Study Room</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body data-theme="cozy-brown">
+
+<!-- Floating background decorations -->
+<div class="bg-decor" aria-hidden="true">
+  <div class="cloud cloud1">☁️</div>
+  <div class="cloud cloud2">☁️</div>
+  <div class="star star1">✦</div>
+  <div class="star star2">✧</div>
+  <div class="star star3">✦</div>
+  <div class="leaf leaf1">🍃</div>
+  <div class="leaf leaf2">🍂</div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header" role="banner">
+  <div class="logo">
+    <span class="logo-icon">🌿</span>
+    <span class="logo-text">Study With Me</span>
+  </div>
+
+  <div class="header-search">
+    <input type="text" id="musicSearchInput" placeholder="Search lo-fi tracks or moods..." aria-label="Search music">
+    <button id="musicSearchBtn" aria-label="Search">🔍</button>
+  </div>
+
+  <div class="header-right">
+    <div class="weather-widget" id="weatherWidget" tabindex="0" aria-label="Weather widget">
+      <span class="weather-icon" id="weatherIcon">⛅</span>
+      <span class="weather-info">
+        <span id="weatherTemp">--°</span>
+        <span id="weatherCity">Loading...</span>
+      </span>
+    </div>
+
+    <div class="theme-switch" id="themeSwitch">
+      <button class="theme-dot" data-theme="cozy-brown" style="background:#c8a27e" title="Cozy Brown" aria-label="Cozy Brown theme"></button>
+      <button class="theme-dot" data-theme="cream" style="background:#f1e6d2" title="Cream" aria-label="Cream theme"></button>
+      <button class="theme-dot" data-theme="sakura" style="background:#f6c9d4" title="Sakura Pink" aria-label="Sakura Pink theme"></button>
+      <button class="theme-dot" data-theme="matcha" style="background:#b4c89a" title="Matcha Green" aria-label="Matcha Green theme"></button>
+      <button class="theme-dot" data-theme="night" style="background:#3a3f58" title="Night Mode" aria-label="Night Mode theme"></button>
+      <button class="theme-dot" data-theme="dark-coffee" style="background:#3c2a21" title="Dark Coffee" aria-label="Dark Coffee theme"></button>
+    </div>
+
+    <button class="icon-btn" id="focusModeBtn" title="Focus Mode (F)" aria-label="Toggle focus mode">🎯</button>
+    <button class="icon-btn profile-icon" title="Profile" aria-label="Profile">🧸</button>
+  </div>
+</header>
+
+<!-- ============ MAIN LAYOUT ============ -->
+<div class="app-layout" id="appLayout">
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <aside class="sidebar sidebar-left" id="sidebarLeft" aria-label="Timer, stats and calendar">
+
+    <!-- Pomodoro Timer -->
+    <section class="card timer-card" aria-label="Study timer">
+      <h2 class="card-title">📚 Study Timer</h2>
+      <div class="timer-modes">
+        <button class="mode-btn active" data-mode="study">Study</button>
+        <button class="mode-btn" data-mode="short">Short Break</button>
+        <button class="mode-btn" data-mode="long">Long Break</button>
+      </div>
+
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 220 220">
+          <circle class="ring-bg" cx="110" cy="110" r="100"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100"></circle>
+        </svg>
+        <div class="timer-center">
+          <span class="timer-time" id="timerDisplay">25:00</span>
+          <span class="timer-label" id="timerSessionLabel">Focus Time</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="ctrl-btn" id="resetBtn" title="Reset" aria-label="Reset timer">↺</button>
+        <button class="ctrl-btn ctrl-main" id="startPauseBtn" aria-label="Start timer">▶</button>
+        <button class="ctrl-btn" id="skipBtn" title="Skip" aria-label="Skip session">⏭</button>
+      </div>
+
+      <button class="link-btn" id="timerSettingsToggle">⚙️ Customize durations</button>
+      <div class="timer-settings" id="timerSettingsPanel" hidden>
+        <label>Study (min) <input type="number" id="studyDurInput" min="1" max="120" value="25"></label>
+        <label>Short break (min) <input type="number" id="shortDurInput" min="1" max="60" value="5"></label>
+        <label>Long break (min) <input type="number" id="longDurInput" min="1" max="60" value="15"></label>
+        <button class="small-btn" id="saveTimerSettings">Save</button>
+      </div>
+      <p class="pomodoro-count">🍅 Completed today: <span id="pomodoroCount">0</span></p>
+    </section>
+
+    <!-- Statistics -->
+    <section class="card stats-card" aria-label="Study statistics">
+      <h2 class="card-title">📊 Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-value" id="statToday">0h 0m</span><span class="stat-label">Today</span></div>
+        <div class="stat-box"><span class="stat-value" id="statWeek">0h 0m</span><span class="stat-label">This Week</span></div>
+        <div class="stat-box"><span class="stat-value" id="statStreak">0</span><span class="stat-label">Day Streak</span></div>
+        <div class="stat-box"><span class="stat-value" id="statLongest">0m</span><span class="stat-label">Longest Focus</span></div>
+      </div>
+      <canvas id="statsChart" height="140" aria-label="Weekly study chart" role="img"></canvas>
+    </section>
+
+    <!-- Calendar -->
+    <section class="card calendar-card" aria-label="Calendar">
+      <h2 class="card-title">📅 Calendar</h2>
+      <div class="calendar-header">
+        <button id="calPrev" aria-label="Previous month">‹</button>
+        <span id="calMonthLabel">Month Year</span>
+        <button id="calNext" aria-label="Next month">›</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </section>
+  </aside>
+
+  <!-- ===== CENTER ===== -->
+  <main class="center-area" aria-label="Study room">
+
+    <!-- Motivational quote -->
+    <section class="quote-banner" id="quoteBanner" aria-live="polite">
+      <span class="quote-text" id="quoteText">"The secret of getting ahead is getting started."</span>
+      <span class="quote-author" id="quoteAuthor">— Mark Twain</span>
+    </section>
+
+    <!-- Cozy room illustration with mascot -->
+    <section class="room-illustration" id="roomIllustration" aria-hidden="true">
+      <div class="room-scene">
+        <div class="window">
+          <div class="sky"></div>
+          <div class="sun-moon" id="sunMoon">☀️</div>
+        </div>
+        <div class="plant plant1">🪴</div>
+        <div class="plant plant2">🌵</div>
+        <div class="books">📚</div>
+        <div class="coffee-cup">☕</div>
+        <div class="mascot" id="mascot" tabindex="0" aria-label="Encouraging mascot, click for a message">🐻</div>
+        <div class="mascot-bubble" id="mascotBubble" hidden></div>
+        <div class="cat">🐱</div>
+      </div>
+    </section>
+
+    <!-- Webcam -->
+    <section class="card webcam-card" aria-label="Study camera">
+      <h2 class="card-title">🎥 Study Camera</h2>
+      <p class="privacy-note">🔒 Your camera stays local — nothing is uploaded or recorded.</p>
+      <div class="webcam-controls">
+        <button class="small-btn" id="camStartBtn">Start Camera</button>
+        <button class="small-btn" id="camStopBtn" disabled>Stop</button>
+        <button class="small-btn" id="camMirrorBtn">Mirror</button>
+        <button class="small-btn" id="camBlurBtn">Blur BG</button>
+      </div>
+    </section>
+
+    <!-- Music Player -->
+    <section class="card music-card" aria-label="Music player">
+      <h2 class="card-title">🎵 Music Player</h2>
+      <div class="music-categories" id="musicCategories">
+        <button class="chip active" data-cat="lofi">Lo-fi</button>
+        <button class="chip" data-cat="relax">Relaxing</button>
+        <button class="chip" data-cat="nature">Nature</button>
+        <button class="chip" data-cat="rain">Rain</button>
+        <button class="chip" data-cat="white">White Noise</button>
+        <button class="chip" data-cat="fire">Fireplace</button>
+      </div>
+      <div class="now-playing">
+        <div class="album-art" id="albumArt">🎶</div>
+        <div class="track-info">
+          <span class="track-title" id="trackTitle">Pick a vibe to begin</span>
+          <span class="track-artist" id="trackArtist">Study With Me Radio</span>
+        </div>
+      </div>
+      <div class="player-progress">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seekBar" value="0" min="0" max="100" aria-label="Seek">
+        <span id="durTime">0:00</span>
+      </div>
+      <div class="player-controls">
+        <button class="icon-btn" id="shuffleBtn" title="Shuffle" aria-label="Shuffle">🔀</button>
+        <button class="icon-btn" id="prevBtn" title="Previous" aria-label="Previous track">⏮</button>
+        <button class="icon-btn ctrl-main" id="playPauseBtn" title="Play/Pause" aria-label="Play or pause">▶</button>
+        <button class="icon-btn" id="nextBtn" title="Next" aria-label="Next track">⏭</button>
+        <button class="icon-btn" id="repeatBtn" title="Repeat" aria-label="Repeat">🔁</button>
+      </div>
+      <div class="volume-row">
+        <span>🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="60" aria-label="Volume">
+      </div>
+      <ul class="playlist" id="playlist"></ul>
+      <audio id="audioEl" preload="none"></audio>
+    </section>
+  </main>
+
+  <!-- ===== RIGHT SIDEBAR ===== -->
+  <aside class="sidebar sidebar-right" id="sidebarRight" aria-label="Todo, notes and ambient sounds">
+
+    <!-- Todo -->
+    <section class="card todo-card" aria-label="To-do list">
+      <h2 class="card-title">📝 To-Do List</h2>
+      <form id="todoForm" class="todo-form">
+        <input type="text" id="todoInput" placeholder="Add a task..." aria-label="New task" required>
+        <button type="submit" class="small-btn">Add</button>
+      </form>
+      <div class="todo-progress">
+        <div class="todo-progress-bar"><div class="todo-progress-fill" id="todoProgressFill"></div></div>
+        <span id="todoProgressLabel">0/0 done</span>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+    </section>
+
+    <!-- Notes -->
+    <section class="card notes-card" aria-label="Sticky notes">
+      <h2 class="card-title">📒 Notes</h2>
+      <div class="notes-toolbar">
+        <button data-cmd="bold" title="Bold" aria-label="Bold"><b>B</b></button>
+        <button data-cmd="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+        <button data-cmd="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+        <button id="newNoteBtn" title="New sticky note" aria-label="New note">＋</button>
+      </div>
+      <div class="sticky-notes" id="stickyNotes"></div>
+    </section>
+
+    <!-- Ambient Sounds -->
+    <section class="card ambient-card" aria-label="Ambient sounds">
+      <h2 class="card-title">🌧️ Ambient Sounds</h2>
+      <div class="ambient-list" id="ambientList">
+        <!-- generated by JS -->
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="app-footer" role="contentinfo">
+  <div class="footer-track">
+    <span id="footerTrackTitle">No track playing</span>
+  </div>
+  <div class="footer-controls">
+    <button class="icon-btn" id="footerPlayPause" aria-label="Play or pause">▶</button>
+    <span id="footerTimerStatus">⏱ 25:00 — Focus</span>
+  </div>
+</footer>
+
+<!-- Draggable floating webcam -->
+<div class="floating-cam" id="floatingCam" hidden>
+  <video id="camVideo" autoplay playsinline muted></video>
+  <button class="cam-close" id="camCloseBtn" aria-label="Close camera preview">✕</button>
+</div>
+
+<!-- Achievement toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
